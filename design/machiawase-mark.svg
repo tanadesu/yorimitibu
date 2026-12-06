@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">まちあわせのアイコン案</title>
+  <desc id="desc">深緑とテラコッタの吹き出しが中央で向き合う。</desc>
+  <rect width="64" height="64" rx="12" fill="#F7F4EB"/>
+  <path fill="#326A64" d="M7 13h25v19H20l-9 8v-8H7z"/>
+  <path fill="#C46B3C" d="M57 51H32V32h12l9-8v8h4z"/>
+</svg>

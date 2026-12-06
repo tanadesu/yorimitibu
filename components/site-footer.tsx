@@ -1,0 +1,3 @@
+import Image from 'next/image';
+import Link from 'next/link';
+export function SiteFooter() { return <footer className="site-footer"><div className="footer-top"><div><Link href="/" className="brand footer-brand"><Image src="/icon.svg" alt="" width={36} height={36} unoptimized /><span>よりみち部<small>STUDENT CONNECTIONS</small></span></Link><p>学校の外にも、仲間がいる。</p></div><div className="footer-links"><Link href="/about">このサイトについて</Link><Link href="/organizations">学生団体</Link><Link href="/events">イベント</Link><a href="https://kokotamaya.com/about/" target="_blank" rel="noopener noreferrer">たまこまち公式ページ</a></div></div><div className="footer-bottom"><span>※本サイトは学生団体との出会いを応援する独立した情報ポータルです。学校公式サイトではありません。</span><span>© 2026 よりみち部 <i>— 開発中</i></span></div></footer>; }

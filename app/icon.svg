@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>よりみち部｜一本の棒とひとつの足跡</title>
+  <rect width="64" height="64" rx="12" fill="#F7F4EB"/>
+  <path d="M18 54V10" stroke="#326A64" stroke-width="9" stroke-linecap="round"/>
+  <g transform="translate(41 32) rotate(35) scale(.9)" fill="#C86432">
+    <path d="M-9 1C-11-4-11-11-7-16C-4-20 3-20 7-16C12-11 11-5 8-1C6 2 5 4 5 6L-8 5Z"/>
+    <path d="M-8 10L5 11C6 17 3 21-2 21C-7 21-10 17-8 10Z"/>
+  </g>
+</svg>
