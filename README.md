@@ -7,7 +7,7 @@
 - 一般公開情報は静的生成・キャッシュを基本にし、Firestoreの読み取りを抑えます。予約・決済は扱いません。
 - Firestoreの各文書は共通の`id`, `status`, `createdAt`, `updatedAt`を持ちます。団体との関連は各文書の`organizationId`、宿との関連は団体の`accommodationIds`で参照します。
 - 一般閲覧では`published`のみ取得し、管理操作はFirebase Authenticationに加えてサーバー側で管理者ロールを検証します。Security Rulesも同じ方針で書き込みを制限します。
-- Firebase未接続時も確認済みの初期データで公開ページを開発できる構成です。認証・DB接続と管理画面は今後の工程です。
+- Firebase未接続時も確認済みの初期データで公開ページを開発できる構成です。活動だよりはFirebaseに接続し、団体・施設の紹介は静的データを使用しています。
 - 検索インデックスは開発中無効です。正式公開の際に`app/layout.tsx`のrobots設定を変更します。
 
 ## ディレクトリ構成
@@ -58,7 +58,7 @@ npm install
 npm run dev
 ```
 
-現在のトップページはFirebase設定なしで動作します。Firebaseを接続する段階で、Firebase ConsoleでWebアプリを作成し、`.env.local`に`NEXT_PUBLIC_FIREBASE_*`の値を設定します。Admin SDK用の秘密鍵はサーバー限定環境変数`FIREBASE_PRIVATE_KEY`等に登録し、`NEXT_PUBLIC_`を付けないでください。Firestoreを有効化し、後続実装のSecurity Rulesを適用してください。管理者はFirebase Authenticationで登録し、許可された管理者UID/ロールをサーバー側で検証する設計です。
+現在のトップページはFirebase設定なしで動作します。Firebaseを接続する段階で、Firebase ConsoleでWebアプリを作成し、`.env.local`に`NEXT_PUBLIC_FIREBASE_*`の値を設定します。Admin SDK用の秘密鍵はサーバー限定環境変数`FIREBASE_PRIVATE_KEY`等に登録し、`NEXT_PUBLIC_`を付けないでください。活動だよりを利用する場合のFirestore設定は下記を参照してください。管理者はFirebase Authenticationで登録し、許可された管理者UID/ロールをサーバー側で検証する設計です。
 
 ## デプロイ
 
@@ -71,7 +71,7 @@ VercelにGitHubリポジトリを接続し、Framework PresetをNext.jsにしま
 - 公式紹介ページで確認できた活動内容と所在地を掲載。料金・宿泊条件は「要確認」
 - 開催日時の確認できるイベント、公式募集、活動レポートは未掲載
 - 開発中のnoindex設定
-- Firebase接続、管理画面、認証、Security Rules、sitemap/robotsは未実装
+- 活動だよりはFirebase Authentication・Firestore・Security Rulesを使用します。団体・宿などの総合管理画面とsitemap/robotsは未実装です。
 
 ## 活動だより
 
