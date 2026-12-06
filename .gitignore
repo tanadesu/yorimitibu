@@ -7,3 +7,6 @@ out
 
 *.tsbuildinfo
 .vercel
+
+firebase-debug*.log
+.firebase/

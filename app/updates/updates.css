@@ -1,0 +1,17 @@
+.updates { width: min(45rem, 88%); margin: clamp(2rem,6vw,5rem) auto 6rem; }
+.updates header { border-bottom: 3px solid #427f79; padding-bottom: 1.5rem; }
+.updates h1 { margin: 0; font: 600 clamp(2.4rem,6vw,4rem)/1.5 'Shippori Mincho', serif; }
+.dispatch { padding: 1.65rem 0; border-bottom: 1px solid #c8cec6; }
+.dispatch-meta { display: flex; align-items: baseline; gap: .25rem 1rem; flex-wrap: wrap; }
+.dispatch-meta strong { color: #285d55; }
+.dispatch time { color: #525e58; font-size: .875rem; }
+.dispatch p { margin: .8rem 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dispatch img { display: block; max-width: 100%; max-height: 32rem; margin-block: 1rem; }
+.dispatch a, .updates button { text-decoration: underline; text-underline-offset: .22em; color: #245e54; }
+.composer { margin: 1rem 0; padding: 1rem; background: #e8eee7; }
+.composer summary { cursor: pointer; color: #245e54; font-weight: 600; }
+.composer form, .composer label { display: grid; gap: .35rem; }
+.composer form { gap: 1rem; margin-top: 1rem; }
+.composer input, .composer select, .composer textarea { width:100%; border: 1px solid #74867c; background: white; padding: .6rem; font: inherit; }
+.composer button { justify-self:start; background:#285d55; color:white; padding:.55rem 1rem; text-decoration:none; }
+.updates button:disabled { opacity:.6; }

@@ -1,0 +1,14 @@
+{
+  "indexes": [{
+    "collectionGroup": "updates",
+    "queryScope": "COLLECTION",
+    "fields": [
+      {"fieldPath":"status","order":"ASCENDING"},
+      {"fieldPath":"createdAt","order":"DESCENDING"}
+    ]
+  }],
+  "fieldOverrides": [
+    {"collectionGroup":"updates","fieldPath":"photo","indexes":[]},
+    {"collectionGroup":"updates","fieldPath":"body","indexes":[]}
+  ]
+}

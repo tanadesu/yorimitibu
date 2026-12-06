@@ -72,3 +72,11 @@ VercelにGitHubリポジトリを接続し、Framework PresetをNext.jsにしま
 - 開催日時の確認できるイベント、公式募集、活動レポートは未掲載
 - 開発中のnoindex設定
 - Firebase接続、管理画面、認証、Security Rules、sitemap/robotsは未実装
+
+## 活動だより
+
+公開ページは `/updates`。閲覧はログイン不要です。投稿者は「投稿者ログイン」からメールアドレスとパスワードを入力します。本文は500文字、写真は1枚まで。JPEG・PNG・WebPは端末で縮小してJPEGに変換します。
+
+WebアプリのFirebase設定から `NEXT_PUBLIC_FIREBASE_PROJECT_ID` と `NEXT_PUBLIC_FIREBASE_API_KEY` を取得し、ローカルは `.env.local`、公開環境はビルド時の環境変数に指定してください。接続先は `yorimitibu-feed-2512`。Firestoreでは `updates` の公開投稿を新しい順に10件ずつ取得します。権限はFirestore Security Rulesが書き込み時にも検証します。
+
+新しい管理者を追加するには、Firebase Authenticationでメール・パスワードのユーザーを登録し、そのUIDをドキュメントIDにして `users/{UID}` に文字列 `role: admin` を設定します。権限を持つ人は全掲載団体の投稿を公開・削除できます。パスワード設定メールはログイン欄からリクエストできます。ルールとインデックスを更新するコマンドは `firebase deploy --only firestore --project yorimitibu-feed-2512` です。

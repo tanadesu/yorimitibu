@@ -1,0 +1,25 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function editor() {
+      return request.auth != null &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    match /users/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+    }
+    match /updates/{id} {
+      allow read: if resource.data.status == 'published';
+      allow create: if editor() && request.resource.data.keys().hasOnly(
+        ['organizationId','body','photo','status','createdAt','updatedAt']) &&
+        request.resource.data.organizationId in ['portal','tamakomachi'] &&
+        request.resource.data.body is string && request.resource.data.body.size() <= 500 &&
+        request.resource.data.body.matches('(?s).*[^\\s].*') &&
+        request.resource.data.photo is string && request.resource.data.photo.size() <= 180000 &&
+        (request.resource.data.photo == '' || request.resource.data.photo.matches('data:image/jpeg;base64,/9j/[A-Za-z0-9+/=]+')) &&
+        request.resource.data.status == 'published' &&
+        request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow delete: if editor();
+    }
+  }
+}
