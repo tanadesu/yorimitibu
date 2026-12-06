@@ -1,14 +1,92 @@
 {
-  "indexes": [{
-    "collectionGroup": "updates",
-    "queryScope": "COLLECTION",
-    "fields": [
-      {"fieldPath":"status","order":"ASCENDING"},
-      {"fieldPath":"createdAt","order":"DESCENDING"}
-    ]
-  }],
+  "indexes": [
+    {
+      "collectionGroup": "updates",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "events",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "startsAt",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "events",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "startsAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "articles",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "status",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    }
+  ],
   "fieldOverrides": [
-    {"collectionGroup":"updates","fieldPath":"photo","indexes":[]},
-    {"collectionGroup":"updates","fieldPath":"body","indexes":[]}
+    {
+      "collectionGroup": "updates",
+      "fieldPath": "photo",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "updates",
+      "fieldPath": "body",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "events",
+      "fieldPath": "body",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "events",
+      "fieldPath": "photo",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "articles",
+      "fieldPath": "body",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "articles",
+      "fieldPath": "photo",
+      "indexes": []
+    }
   ]
 }

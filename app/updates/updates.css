@@ -15,3 +15,9 @@
 .composer input, .composer select, .composer textarea { width:100%; border: 1px solid #74867c; background: white; padding: .6rem; font: inherit; }
 .composer button { justify-self:start; background:#285d55; color:white; padding:.55rem 1rem; text-decoration:none; }
 .updates button:disabled { opacity:.6; }
+.event-switch { display:flex; gap:.6rem; margin-block:1.5rem; flex-wrap:wrap; }
+.event-switch button { padding:.5rem 1rem; border:1px solid #427f79; text-decoration:none; }
+.event-switch button[aria-pressed=true] { background:#285d55; color:white; }
+.event-facts { display:grid; grid-template-columns:auto 1fr; gap:.25rem 1rem; margin:1rem 0; }
+.event-facts dt { color:#42594e; }
+.dispatch h2 { font-size:1.5rem; margin:.75rem 0; }

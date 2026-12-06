@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from 'firebase/auth';
-import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, limit, orderBy, query, serverTimestamp, setDoc, startAfter, where, type QueryDocumentSnapshot } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, getFirestore, limit, orderBy, query, serverTimestamp, setDoc, startAfter, where, Timestamp, type QueryDocumentSnapshot } from 'firebase/firestore';
 import { organizations } from '@/lib/sample-data';
 
 const projectId = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
@@ -12,7 +12,10 @@ const app = projectId && apiKey ? getApps()[0] ?? initializeApp({projectId, apiK
 const db = app && getFirestore(app);
 const auth = app && getAuth(app);
 const authors = [{id:'portal', name:'よりみち部 編集部'}, ...organizations];
-type Post = {id:string; organizationId:string; body:string; photo:string; date:Date};
+type Section = 'updates' | 'events' | 'articles';
+const categories = ['交流会','地域イベント','スポーツ','アウトドア','勉強会','その他'];
+const labels = {updates:'活動だより', events:'イベント', articles:'活動レポート'};
+type Post = {id:string; organizationId:string; body:string; photo:string; date:Date; title?:string; startsAt?:Date; location?:string; category?:string; fee?:string; audience?:string; applicationUrl?:string};
 
 async function smallPhoto(file: File) {
   if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) {
@@ -37,8 +40,14 @@ async function smallPhoto(file: File) {
   } finally { bitmap.close(); }
 }
 
-export function ActivityFeed() {
-  const [editor, setEditor] = useState(false);
+export function ActivityFeed({ section = 'updates' }: { section?: Section }) {
+  const [allowedIds, setAllowedIds] = useState<string[]>([]);
+  const editor = allowedIds.length > 0;
+  const isEvent = section === 'events';
+  const maxBody = section === 'updates' ? 500 : 5000;
+  const [past, setPast] = useState(false);
+  const [asOf] = useState(() => Timestamp.now());
+  const request = useRef(0);
   const [signedIn, setSignedIn] = useState(false);
   const [posts, setPosts] = useState<Post[]>([]);
   const [message, setMessage] = useState('');
@@ -49,35 +58,42 @@ export function ActivityFeed() {
   const cursor = useRef<QueryDocumentSnapshot | null>(null);
   const load = useCallback(async (append = false) => {
     if (!db) return;
+    const current = ++request.current;
     setLoading(true);
     try {
-      const page = await getDocs(query(collection(db,'updates'), where('status','==','published'), orderBy('createdAt','desc'),
+      const page = await getDocs(query(collection(db,section), where('status','==','published'),
+        ...(isEvent ? [where('startsAt',past ? '<' : '>=',asOf),orderBy('startsAt',past ? 'desc' : 'asc')] : [orderBy('createdAt','desc')]),
         ...(append && cursor.current ? [startAfter(cursor.current)] : []), limit(11)));
+      if (current !== request.current) return;
       const docs = page.docs.slice(0,10);
       const next = docs.map(row => {
         const data = row.data();
-        return {id:row.id, organizationId:data.organizationId, body:data.body, photo:data.photo, date:data.createdAt.toDate()};
+        return {id:row.id, organizationId:data.organizationId, body:data.body, photo:data.photo, date:data.createdAt.toDate(), title:data.title, startsAt:data.startsAt?.toDate(), location:data.location, category:data.category, fee:data.fee, audience:data.audience, applicationUrl:data.applicationUrl};
       });
       setPosts(previous => append ? [...previous,...next] : next);
       cursor.current = docs[docs.length-1] ?? null;
       setMore(page.size > 10);
       setReadError(false);
-    } catch { setReadError(true); }
-    finally { setLoading(false); }
-  }, []);
-  useEffect(() => { void load(); }, [load]);
+    } catch { if (request.current === current) setReadError(true); }
+    finally { if (request.current === current) setLoading(false); }
+  }, [section,isEvent,past,asOf]);
+  useEffect(() => { setPosts([]); setMore(false); void load(); }, [load]);
   useEffect(() => {
     if (!auth || !db) return;
     const database = db;
     let generation = 0;
     const stop = onAuthStateChanged(auth, async user => {
       const current = ++generation;
-      setEditor(false);
+      setAllowedIds([]);
       setSignedIn(!!user);
       if (!user) return;
       try {
         const profile = await getDoc(doc(database,'users',user.uid));
-        if (current === generation) setEditor(profile.data()?.role === 'admin');
+        const data = profile.data();
+        if (current === generation) setAllowedIds(authors.filter(a =>
+          data?.role === 'admin' || (data?.role === 'editor' && a.id !== 'portal' &&
+          Array.isArray(data.organizationIds) && data.organizationIds.includes(a.id))
+        ).map(a => a.id));
       } catch { if (current === generation) setMessage('投稿権限を確認できませんでした。'); }
     });
     return () => { generation++; stop(); };
@@ -96,14 +112,24 @@ export function ActivityFeed() {
       }
       if (!editor) return;
       const body = String(values.get('body')).trim();
-      if (!body || body.length > 500) { setMessage('本文を1〜500文字で入力してください。'); return; }
+      if (!body || body.length > maxBody) { setMessage(`本文を1〜${maxBody}文字で入力してください。`); return; }
       const file = values.get('photo');
       let photo = '';
       if (file instanceof File && file.size) {
         try { photo = await smallPhoto(file); }
         catch { setMessage('写真を読み込めません。8MB以下のJPEG・PNG・WebPを選んでください。'); return; }
       }
-      await setDoc(doc(collection(db,'updates')), {organizationId:String(values.get('organizationId')),body,photo,
+      const field = (name:string) => String(values.get(name) ?? '').trim();
+      const applicationUrl = field('applicationUrl');
+      if (applicationUrl && !/^https:\/\//i.test(applicationUrl)) {
+        setMessage('申込先にはhttpsで始まるURLを指定してください。'); return;
+      }
+      const details = isEvent ? {
+        startsAt: Timestamp.fromDate(new Date(field('startsAt') + ':00+09:00')),
+        location:field('location'), category:field('category'), fee:field('fee'),
+        audience:field('audience'), applicationUrl
+      } : {};
+      await setDoc(doc(collection(db,section)), {...details,...(section !== 'updates' ? {title:field('title')} : {}),organizationId:String(values.get('organizationId')),body,photo,
         status:'published',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
       form.reset();
       setMessage('公開しました。');
@@ -113,11 +139,11 @@ export function ActivityFeed() {
   }
   async function remove(id: string) {
     if (!db || !editor || !window.confirm('この投稿を削除しますか？')) return;
-    try { await deleteDoc(doc(db,'updates',id)); await load(); }
+    try { await deleteDoc(doc(db,section,id)); await load(); }
     catch { setMessage('削除できませんでした。'); }
   }
   return <>
-    {app && <details className="composer"><summary>{editor ? '活動だよりを書く' : '投稿者ログイン'}</summary>
+    {app && <details className="composer"><summary>{editor ? `${labels[section]}を書く` : '投稿者ログイン'}</summary>
       <form onSubmit={submit}>
         {!signedIn ? <>
           <label>メールアドレス<input name="email" type="email" autoComplete="username" required/></label>
@@ -133,23 +159,45 @@ export function ActivityFeed() {
           }}>初回のパスワード設定・再設定</button>
         </> : <>
           {editor ? <>
-            <label>発信元<select name="organizationId">{authors.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
-            <label>近況（500文字まで）<textarea name="body" rows={4} maxLength={500} required/></label>
+            <label>発信元<select name="organizationId">{authors.filter(a => allowedIds.includes(a.id)).map(a => <option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
+            {section !== 'updates' && <label>タイトル<input name="title" maxLength={100} required/></label>}
+            {isEvent && <>
+              <label>開催日時（日本時間）<input name="startsAt" type="datetime-local" required/></label>
+              <label>開催場所<input name="location" maxLength={160} required/></label>
+              <label>カテゴリー<select name="category">{categories.map(c => <option key={c}>{c}</option>)}</select></label>
+              <label>参加対象<input name="audience" maxLength={120} required/></label>
+              <label>参加費<input name="fee" maxLength={80} required/></label>
+              <label>公式申込先（任意）<input type="url" name="applicationUrl" maxLength={1000} placeholder="https://"/></label>
+            </>}
+            <label>本文（{maxBody}文字まで）<textarea name="body" rows={5} maxLength={maxBody} required/></label>
             <label>写真1枚（任意）<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"/></label>
             <button disabled={busy}>{busy ? '送信中…' : '公開する'}</button>
-          </> : <p>投稿には管理者権限が必要です。</p>}
+          </> : <p>投稿するには運営による団体アカウントの登録が必要です。</p>}
           <button type="button" onClick={() => auth && signOut(auth)}>ログアウト</button>
         </>}
       </form>
     </details>}
     <div role="status">{message}</div>
     {readError && <p role="alert">投稿を読み込めませんでした。 <button onClick={() => load()} disabled={loading}>再読み込み</button></p>}
+    {isEvent && <div className="event-switch" role="group" aria-label="開催時期">
+      <button type="button" aria-pressed={!past} onClick={() => setPast(false)}>開催予定</button>
+      <button type="button" aria-pressed={past} onClick={() => setPast(true)}>過去のイベント</button>
+    </div>}
+    {loading && <p role="status">読み込み中…</p>}
+    {section !== 'updates' && !loading && !readError && !posts.length && <p>現在、掲載中の{isEvent && past ? '過去のイベント' : labels[section]}はありません。</p>}
     {posts.map(post => <article className="dispatch" key={post.id}>
       <div className="dispatch-meta"><strong>{authors.find(a => a.id === post.organizationId)?.name ?? '連携団体'}</strong>
         <time dateTime={post.date.toISOString()}>{post.date.toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'long'})}</time></div>
+      {post.title && <h2>{post.title}</h2>}
+      {post.startsAt && <dl className="event-facts">
+        <dt>開催日時</dt><dd>{post.startsAt.toLocaleString('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'long',timeStyle:'short'})}（日本時間）</dd>
+        <dt>場所</dt><dd>{post.location}</dd><dt>カテゴリー</dt><dd>{post.category}</dd>
+        <dt>参加対象</dt><dd>{post.audience}</dd><dt>参加費</dt><dd>{post.fee}</dd>
+      </dl>}
       <p>{post.body}</p>
+      {post.applicationUrl?.startsWith('https://') && <a href={post.applicationUrl} rel="noopener noreferrer" target="_blank">公式の申込窓口を開く ↗</a>}
       {post.photo && <picture><img loading="lazy" src={post.photo} alt="投稿に添えられた写真"/></picture>}
-      {editor && <button onClick={() => remove(post.id)}>削除</button>}
+      {allowedIds.includes(post.organizationId) && <button onClick={() => remove(post.id)}>削除</button>}
     </article>)}
     {more && <button disabled={loading} onClick={() => load(true)}>以前の投稿を読む</button>}
   </>;

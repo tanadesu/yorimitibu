@@ -1,4 +1,12 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-export const metadata: Metadata = { title: '活動レポート', description: '学生団体を訪問した活動レポートを掲載します。' };
-export default function ReportsPage() { return <section className="empty-info"><span className="section-kicker">FIELD NOTES</span><h1>活動レポート</h1><p>現在、掲載できる活動レポートはありません。訪問・交流の記録ができ次第、こちらで紹介します。</p><Link href="/organizations/tamakomachi">たまこまちの紹介を見る ↗</Link></section>; }
+import { ActivityFeed } from '../updates/activity-feed';
+import '../updates/updates.css';
+
+export const metadata: Metadata = { title: '活動レポート', description: '連携団体とよりみち部による活動や訪問の記録。' };
+
+export default function ReportsPage() {
+  return <section className="updates">
+    <header><h1>活動レポート</h1><p>地域で取り組んだ活動や、訪問先での出会いの記録。</p></header>
+    <ActivityFeed section="articles" />
+  </section>;
+}

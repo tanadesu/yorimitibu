@@ -8,9 +8,9 @@ const partner = organizations[0];
 const stay = accommodations[0];
 const discoverySections = [
   { number: '01', title: '活動だより', detail: '学生団体と編集部から届いた近況を読む。', tag: 'UPDATES', href: '/updates', status: '新着投稿' },
-  { number: '02', title: 'イベント・交流会', detail: '地域の学生や人々と出会う機会を、開催情報と一緒に紹介します。', tag: 'EVENTS', href: '/events', status: '掲載準備中' },
+  { number: '02', title: 'イベント・交流会', detail: '地域の学生や人々と出会う機会を、開催情報と一緒に紹介します。', tag: 'EVENTS', href: '/events', status: '開催情報' },
   { number: '03', title: 'ボランティア・参加募集', detail: '活動への参加方法や募集条件を、団体ごとに確認できるようにします。', tag: 'JOIN IN', href: '/recruitments', status: '掲載準備中' },
-  { number: '04', title: '訪問・活動レポート', detail: '実際に訪れた学生の声や、地域での経験を記事で届けます。', tag: 'FIELD NOTES', href: '/reports', status: '記事準備中' },
+  { number: '04', title: '訪問・活動レポート', detail: '実際に訪れた学生の声や、地域での経験を記事で届けます。', tag: 'FIELD NOTES', href: '/reports', status: '活動記録' },
 ];
 
 export default function Home() {

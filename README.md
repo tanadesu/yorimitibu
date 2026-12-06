@@ -80,3 +80,9 @@ VercelにGitHubリポジトリを接続し、Framework PresetをNext.jsにしま
 WebアプリのFirebase設定から `NEXT_PUBLIC_FIREBASE_PROJECT_ID` と `NEXT_PUBLIC_FIREBASE_API_KEY` を取得し、ローカルは `.env.local`、公開環境はビルド時の環境変数に指定してください。接続先は `yorimitibu-feed-2512`。Firestoreでは `updates` の公開投稿を新しい順に10件ずつ取得します。権限はFirestore Security Rulesが書き込み時にも検証します。
 
 新しい管理者を追加するには、Firebase Authenticationでメール・パスワードのユーザーを登録し、そのUIDをドキュメントIDにして `users/{UID}` に文字列 `role: admin` を設定します。権限を持つ人は全掲載団体の投稿を公開・削除できます。パスワード設定メールはログイン欄からリクエストできます。ルールとインデックスを更新するコマンドは `firebase deploy --only firestore --project yorimitibu-feed-2512` です。
+
+## 学生団体と運営による発信
+
+活動だより、イベント、活動レポートは、それぞれのページの「投稿者ログイン」から投稿できます。運営の管理者は全発信元を選択できます。学生団体の担当者はFirebase Authenticationに登録し、対応する `users/{UID}` に文字列 `role: editor` と配列 `organizationIds: ["tamakomachi"]` を設定してください。担当者は割り当てられた団体名義で投稿・削除できます。運営名義は `portal` です。新しい団体を追加する際は団体データとFirestore Rulesの発信元IDリストを更新してください。
+
+イベントは `events`、レポートは `articles` に保存します。イベントの入力時刻と表示時刻は日本時間です。開催予定と過去の区分は開催開始日時を基準にしています。

@@ -1,25 +1,44 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function editor() {
-      return request.auth != null &&
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    function manages(org) {
+      let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+      return profile.role == 'admin' || (profile.role == 'editor' && org != 'portal' &&
+        profile.organizationIds is list && org in profile.organizationIds);
+    }
+    function text(value, maximum) {
+      return value is string && value.size() <= maximum && value.matches('(?s).*[^\\s].*');
+    }
+    function validPost(data, bodyLimit) {
+      return data.organizationId in ['portal','tamakomachi'] && text(data.body, bodyLimit) &&
+        data.photo is string && data.photo.size() <= 180000 &&
+        (data.photo == '' || data.photo.matches('data:image/jpeg;base64,/9j/[A-Za-z0-9+/=]+')) &&
+        data.status == 'published' && data.createdAt == request.time && data.updatedAt == request.time;
+    }
+    function validEvent(data) {
+      return data.startsAt is timestamp && text(data.location,160) && text(data.fee,80) &&
+        text(data.audience,120) && data.category in ['交流会','地域イベント','スポーツ','アウトドア','勉強会','その他'] &&
+        data.applicationUrl is string && data.applicationUrl.size() <= 1000 &&
+        (data.applicationUrl == '' || data.applicationUrl.matches('https://[^\\s]+'));
     }
     match /users/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
     }
-    match /updates/{id} {
-      allow read: if resource.data.status == 'published';
-      allow create: if editor() && request.resource.data.keys().hasOnly(
-        ['organizationId','body','photo','status','createdAt','updatedAt']) &&
-        request.resource.data.organizationId in ['portal','tamakomachi'] &&
-        request.resource.data.body is string && request.resource.data.body.size() <= 500 &&
-        request.resource.data.body.matches('(?s).*[^\\s].*') &&
-        request.resource.data.photo is string && request.resource.data.photo.size() <= 180000 &&
-        (request.resource.data.photo == '' || request.resource.data.photo.matches('data:image/jpeg;base64,/9j/[A-Za-z0-9+/=]+')) &&
-        request.resource.data.status == 'published' &&
-        request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
-      allow delete: if editor();
+    match /{section}/{id} {
+      function supported() { return section in ['updates','events','articles']; }
+      function validFields(data) {
+        let common = ['organizationId','body','photo','status','createdAt','updatedAt'];
+        return (section == 'updates' && data.keys().hasOnly(common) && validPost(data,500)) ||
+          (section == 'articles' && data.keys().hasOnly(common.concat(['title'])) &&
+            validPost(data,5000) && text(data.title,100)) ||
+          (section == 'events' && data.keys().hasOnly(common.concat(['title','startsAt','location',
+            'category','fee','audience','applicationUrl'])) && validPost(data,5000) &&
+            text(data.title,100) && validEvent(data));
+      }
+      allow read: if supported() && resource.data.status == 'published';
+      allow create: if supported() && request.auth != null &&
+        manages(request.resource.data.organizationId) && validFields(request.resource.data);
+      allow delete: if supported() && request.auth != null && manages(resource.data.organizationId);
     }
   }
 }
