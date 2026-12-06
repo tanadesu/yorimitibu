@@ -103,3 +103,18 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #aa4c23; outline-off
   .poster-hero .poster-copy { padding: 2rem 7vw 1.5rem; }
   .poster-copy h1 { font-size: min(3.5rem, 13cqi); }
 }
+
+/* Keep short Japanese phrases together, allowing longer phrases to wrap on narrow screens. */
+.heading-phrase {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: baseline;
+}
+main :is(h1, h2, h3, p) {
+  line-break: strict;
+  overflow-wrap: break-word;
+}
+main :is(h1, h2, h3) { text-wrap: balance; }
+@supports (word-break: auto-phrase) {
+  main :is(h1, h2, h3, p) { word-break: auto-phrase; }
+}
