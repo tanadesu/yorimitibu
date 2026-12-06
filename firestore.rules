@@ -13,7 +13,7 @@ service cloud.firestore {
       return data.organizationId in ['portal','tamakomachi'] && text(data.body, bodyLimit) &&
         data.photo is string && data.photo.size() <= 180000 &&
         (data.photo == '' || data.photo.matches('data:image/jpeg;base64,/9j/[A-Za-z0-9+/=]+')) &&
-        data.status == 'published' && data.createdAt == request.time && data.updatedAt == request.time;
+        data.status == 'published' && data.updatedAt == request.time;
     }
     function validEvent(data) {
       return data.startsAt is timestamp && text(data.location,160) && text(data.fee,80) &&
@@ -27,7 +27,7 @@ service cloud.firestore {
     match /{section}/{id} {
       function supported() { return section in ['updates','events','articles']; }
       function validFields(data) {
-        let common = ['organizationId','body','photo','status','createdAt','updatedAt'];
+        let common = ['authorUid','organizationId','body','photo','status','createdAt','updatedAt'];
         return (section == 'updates' && data.keys().hasOnly(common) && validPost(data,500)) ||
           (section == 'articles' && data.keys().hasOnly(common.concat(['title'])) &&
             validPost(data,5000) && text(data.title,100)) ||
@@ -37,7 +37,14 @@ service cloud.firestore {
       }
       allow read: if supported() && resource.data.status == 'published';
       allow create: if supported() && request.auth != null &&
+        request.resource.data.authorUid == request.auth.uid && request.resource.data.createdAt == request.time &&
         manages(request.resource.data.organizationId) && validFields(request.resource.data);
+      allow update: if supported() && request.auth != null &&
+        manages(resource.data.organizationId) &&
+        (resource.data.get('authorUid','') == request.auth.uid ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['organizationId','createdAt','authorUid','status']) &&
+        validFields(request.resource.data);
       allow delete: if supported() && request.auth != null && manages(resource.data.organizationId);
     }
   }
