@@ -21,3 +21,5 @@
 .event-facts { display:grid; grid-template-columns:auto 1fr; gap:.25rem 1rem; margin:1rem 0; }
 .event-facts dt { color:#42594e; }
 .dispatch h2 { font-size:1.5rem; margin:.75rem 0; }
+.dispatch > button { min-width: 44px; min-height: 44px; }
+.dispatch > button + button { margin-inline-start: 1.5rem; }
