@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { ActivityFeed } from '../updates/activity-feed';
 import '../updates/updates.css';
 
-export const metadata: Metadata = { title: '活動レポート', description: '連携団体とよりみち部による活動や訪問の記録。' };
+export const metadata: Metadata = { title: '活動レポート', description: '学生団体とよりみち部による活動や訪問の記録。' };
 
 export default function ReportsPage() {
   return <section className="updates">

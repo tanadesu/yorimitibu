@@ -5,7 +5,7 @@ import './updates.css';
 
 export const metadata: Metadata = {
   title: '活動だより',
-  description: 'よりみち部と連携団体から届く、写真と短い近況のお知らせ。'
+  description: 'よりみち部と学生団体から届く、写真と短い近況のお知らせ。'
 };
 
 export default function UpdatesPage() {

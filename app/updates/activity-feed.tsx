@@ -225,7 +225,7 @@ export function ActivityFeed({ section = 'updates' }: { section?: Section }) {
     {loading && <p role="status">読み込み中…</p>}
     {section !== 'updates' && !loading && !readError && !posts.length && <p>現在、掲載中の{isEvent && past ? '過去のイベント' : labels[section]}はありません。</p>}
     {posts.map(post => <article className="dispatch" key={post.id}>
-      <div className="dispatch-meta"><strong>{authors.find(a => a.id === post.organizationId)?.name ?? '連携団体'}</strong>
+      <div className="dispatch-meta"><strong>{authors.find(a => a.id === post.organizationId)?.name ?? '学生団体'}</strong>
         <time dateTime={post.date.toISOString()}>{post.date.toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',dateStyle:'long'})}</time></div>
       {post.title && <h2>{post.title}</h2>}
       {post.startsAt && <dl className="event-facts">
