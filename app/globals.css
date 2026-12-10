@@ -118,3 +118,23 @@ main :is(h1, h2, h3) { text-wrap: balance; }
 @supports (word-break: auto-phrase) {
   main :is(h1, h2, h3, p) { word-break: auto-phrase; }
 }
+
+@media (max-width: 1180px) {
+  .mobile-nav nav { max-height: calc(100dvh - 82px); overflow-y: auto; }
+}
+@media (max-width: 760px) {
+  .poster-hero .poster-copy { padding: 1.25rem 6vw; }
+  .poster-copy h1 { margin-block: .3em; line-height: 1.28; }
+  .poster-copy > p { margin-block: .75rem; line-height: 1.8; }
+  .poster-action { margin-top: .25rem; }
+  .hub-preview { padding: 0; border: 0; }
+  .hub-preview > .preview-image { margin: 0; }
+  .map-intro > p { max-width: none; }
+  .detail-hero h1, .empty-info h1 { font-size: clamp(1.875rem, 8vw, 2.5rem); }
+  .story-copy > a, .inn-copy > a, .detail-stay a, .official-source a,
+  .stay-official a, .stay-facts a { min-height: 44px; }
+}
+@media (max-width: 420px) {
+  .stay-facts > div { grid-template-columns: minmax(0, 1fr); gap: .125rem; }
+  .stay-facts > div > span { font-weight: 600; }
+}

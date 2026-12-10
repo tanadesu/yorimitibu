@@ -23,3 +23,14 @@
 .dispatch h2 { font-size:1.5rem; margin:.75rem 0; }
 .dispatch > button { min-width: 44px; min-height: 44px; }
 .dispatch > button + button { margin-inline-start: 1.5rem; }
+
+@media (max-width: 760px) {
+  .updates { width: auto; margin: 1.75rem 6vw 4rem; }
+  .updates h1 { font-size: clamp(1.875rem, 8vw, 2.5rem); }
+  .composer summary { min-height: 44px; align-content: center; }
+  .composer form, .composer label { grid-template-columns: minmax(0, 1fr); }
+  .composer :is(input, select, textarea) { min-width: 0; font-size: 1rem; }
+  .composer button, .event-switch button { min-height: 44px; }
+  .event-facts { grid-template-columns: auto minmax(0, 1fr); }
+  .event-facts dd { overflow-wrap: anywhere; }
+}

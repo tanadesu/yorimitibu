@@ -14,10 +14,10 @@ const discoverySections = [
 
 export default function Home() {
   return <>
-    <div className="sample-strip"><span className="sample-dot" />学生団体・地域活動との出会いをつくるポータル　／　掲載中の学生団体 {organizations.length}団体</div>
+    <div className="sample-strip"><span className="sample-dot" />掲載中の学生団体 {organizations.length}団体</div>
     <section className="poster-hero relative">
       <div className="poster-copy"><span className="poster-number">STUDENT CONNECTIONS　/　EXPLORE JAPAN</span><h1><span>学生団体が、</span><em>出会う場所。</em></h1><p>ほかのまちの学生は、どんな活動をしているんだろう。気になる団体を見つけたら、イベントをのぞいてみよう。</p><Link href="/organizations" className="poster-action">学生団体を探す <ArrowRight size={16}/></Link><span className="poster-side-note">A JOURNEY STARTS WITH CURIOSITY</span></div>
-      <div className="poster-artwork"><Image src="/images/japan-journey-poster.jpg" alt="日本列島と旅する学生、宿、列車、地域の風景を描いた観光ポスター風イラスト" fill priority sizes="(max-width: 700px) 100vw, 64vw" /></div>
+      <div className="poster-artwork"><Image src="/images/japan-journey-poster.jpg" alt="日本列島と旅する学生、宿、列車、地域の風景を描いた観光ポスター風イラスト" fill priority sizes="(max-width: 760px) 100vw, 60vw" /></div>
       <span className="poster-caption">JAPAN STUDENT CONNECTIONS <i>— ILLUSTRATION</i></span>
     </section>
     <JourneyMap />
