@@ -100,6 +100,7 @@ a:focus-visible, summary:focus-visible { outline: 3px solid #aa4c23; outline-off
 }
 @media (max-width: 760px) {
   .poster-hero { grid-template-columns: 1fr; }
+  .poster-hero .poster-artwork { grid-row: 1; }
   .poster-hero .poster-copy { padding: 2rem 7vw 1.5rem; }
   .poster-copy h1 { font-size: min(3.5rem, 13cqi); }
 }
